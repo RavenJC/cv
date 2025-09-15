@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web Encryptor/Decryptor</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 40px; }
+    button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+    textarea, input { width: 80%; padding: 10px; margin: 10px 0; }
+    .page { display: none; }
+    .active { display: block; }
+    .top-buttons { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- Homepage -->
+  <div id="home" class="page active">
+    <h1>Choose Cipher</h1>
+    <button onclick="showPage('caesar')">Caesar</button>
+    <button onclick="showPage('vigenere')">Vigenere</button>
+  </div>
+
+  <!-- Caesar Cipher Page -->
+  <div id="caesar" class="page">
+    <h1>Caesar Cipher</h1>
+    <div class="top-buttons">
+      <button onclick="setMode('caesar','encrypt')">Encryption</button>
+      <button onclick="setMode('caesar','decrypt')">Decryption</button>
+    </div>
+    <textarea id="caesarText" placeholder="Enter text..."></textarea><br>
+    <input type="number" id="caesarShift" placeholder="Enter shift value"><br>
+    <button onclick="processCaesar()">Submit</button><br>
+    <h3>Result:</h3>
+    <p id="caesarResult"></p>
+    <button onclick="showPage('home')">Back</button>
+  </div>
+
+  <!-- Vigenere Cipher Page -->
+  <div id="vigenere" class="page">
+    <h1>Vigenere Cipher</h1>
+    <div class="top-buttons">
+      <button onclick="setMode('vigenere','encrypt')">Encryption</button>
+      <button onclick="setMode('vigenere','decrypt')">Decryption</button>
+    </div>
+    <textarea id="vigenereText" placeholder="Enter text..."></textarea><br>
+    <input type="text" id="vigenereKey" placeholder="Enter keyword"><br>
+    <button onclick="processVigenere()">Submit</button><br>
+    <h3>Result:</h3>
+    <p id="vigenereResult"></p>
+    <button onclick="showPage('home')">Back</button>
+  </div>
+
+  <script>
+    // Track modes
+    let modes = { caesar: 'encrypt', vigenere: 'encrypt' };
+
+    // Show selected page
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    // Set encryption/decryption mode
+    function setMode(cipher, selected) {
+      modes[cipher] = selected;
+    }
+
+    // Caesar cipher processing
+    function processCaesar() {
+      let text = document.getElementById('caesarText').value;
+      let shift = parseInt(document.getElementById('caesarShift').value) || 0;
+      let result = '';
+
+      if (modes.caesar === 'decrypt') shift = (26 - shift) % 26;
+
+      for (let i = 0; i < text.length; i++) {
+        let c = text[i];
+        if (c.match(/[a-z]/i)) {
+          let code = text.charCodeAt(i);
+          let base = (code >= 65 && code <= 90) ? 65 : 97;
+          c = String.fromCharCode(((code - base + shift) % 26) + base);
+        }
+        result += c;
+      }
+      document.getElementById('caesarResult').innerText = result;
+    }
+
+    // Vigenere cipher processing
+    function processVigenere() {
+      let text = document.getElementById('vigenereText').value.toUpperCase();
+      let keyword = document.getElementById('vigenereKey').value.toUpperCase();
+      let result = '';
+      let keyIndex = 0;
+
+      for (let i = 0; i < text.length; i++) {
+        let c = text[i];
+        if (c.match(/[A-Z]/)) {
+          let shift = keyword.charCodeAt(keyIndex % keyword.length) - 65;
+          if (modes.vigenere === 'decrypt') shift = 26 - shift;
+          let code = ((c.charCodeAt(0) - 65 + shift) % 26) + 65;
+          result += String.fromCharCode(code);
+          keyIndex++;
+        } else {
+          result += c;
+        }
+      }
+      document.getElementById('vigenereResult').innerText = result;
+    }
+  </script>
+
+</body>
+</html>
